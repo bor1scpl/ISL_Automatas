@@ -1,0 +1,26 @@
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%       { transform: translateY(8px); opacity: 1; }
+}
+
+.scroll-indicator { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); }
+.scroll-arrow {
+  width: 24px; height: 24px;
+  border-right: 2px solid var(--accent-blue);
+  border-bottom: 2px solid var(--accent-blue);
+  transform: rotate(45deg);
+  animation: bounce 1.5s infinite;
+}
+
+.stat-card { transition: transform 0.3s ease; }
+.stat-card:hover { transform: translateY(-4px); }
+
+/* Animaciones SVG */
+.state-active { filter: url(#glow-filter); stroke-width: 3; }
+.connection-active { opacity: 1 !important; stroke-width: 2; animation: dash 1s linear infinite; }
+
+@keyframes dash {
+  to { stroke-dashoffset: -10; }
+}
+
+.mt-4 { margin-top: 32px; }

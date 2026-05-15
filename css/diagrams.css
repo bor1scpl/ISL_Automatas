@@ -1,0 +1,43 @@
+.diagram-container {
+  width: 100%;
+  overflow-x: auto;
+  padding: 24px;
+}
+
+.diagram-container svg {
+  width: 100%;
+  min-width: 800px;
+  height: auto;
+  display: block;
+}
+
+.transition-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.9rem; }
+.transition-table th, .transition-table td { padding: 8px; text-align: left; border-bottom: 1px solid var(--glass-border); }
+.transition-table th { color: var(--text-secondary); }
+
+.matrix-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); text-align: center; }
+.matrix-table th, .matrix-table td { padding: 6px; border: 1px solid var(--glass-border); }
+.matrix-table th { background: rgba(255,255,255,0.05); }
+
+.places-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.place-indicator { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; }
+.place-dot { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+
+.resource-panel { display: flex; flex-direction: column; gap: 12px; }
+.resource-card { background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.resource-bar { grid-column: 1 / -1; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+.resource-bar__fill { height: 100%; transition: width 0.3s ease; }
+
+.event-log { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px; height: 200px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.85rem; }
+.log-entry { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.log-entry:last-child { border: none; }
+.log-time { color: var(--text-secondary); margin-right: 8px; }
+
+.orders-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+.order-item { padding: 12px; background: rgba(0,0,0,0.2); border-left: 3px solid var(--accent-blue); border-radius: 4px; display: flex; justify-content: space-between; font-size: 0.9rem; }
+.order-item.outbound { border-left-color: var(--accent-violet); }
+.order-item.waiting { border-left-color: var(--accent-amber); }
+.order-item.done { border-left-color: var(--accent-green); }
+
+.stat-text { margin-bottom: 8px; color: var(--text-secondary); }
+.stat-text span { color: #fff; font-weight: bold; font-family: var(--font-mono); }

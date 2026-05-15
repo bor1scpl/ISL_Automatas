@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Logístico ISL | Autómatas y Redes de Petri</title>
+  
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/glassmorphism.css">
+  <link rel="stylesheet" href="css/diagrams.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <nav class="top-nav glass-card">
+    <div class="nav-brand">ISL Sim</div>
+    <div class="nav-links">
+      <a href="#definitions" class="nav-pill">Definiciones</a>
+      <a href="#diagram"     class="nav-pill">Diagrama</a>
+      <a href="#simulator"   class="nav-pill nav-pill--accent">Simulador</a>
+      <a href="#properties"  class="nav-pill">Propiedades</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="hero" class="section hero-section" style="padding-top: 120px;">
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <div class="badge-row">
+        <span class="badge badge--blue">Teoría de Autómatas</span>
+        <span class="badge badge--violet">Simon & Haag, 2024</span>
+        <span class="badge badge--cyan">Mayo 2026</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="gradient-text">Autómatas finitos</span><br>+ Redes de Petri
+      </h1>
+      <p class="hero-subtitle">
+        Simulación interactiva del sistema logístico de ISL en el Industriepark Höchst.
+      </p>
+      <p class="hero-subtitle" style="margin-top: 16px; font-size: 1.1rem; max-width: 800px; line-height: 1.6; color: var(--text-secondary);">
+        <strong>Importancia del enfoque:</strong> La combinación de Autómatas Finitos Deterministas (AFD) y Redes de Petri es fundamental para modelar la logística del sistema ISL en el Industriepark Höchst de manera robusta. Mientras que los AFDs definen las secuencias lógicas y estados exactos de los pedidos (Inbound/Outbound), las Redes de Petri controlan la concurrencia, sincronización y la estricta competencia por recursos compartidos limitados (Portería, Rampas, Montacargas y Grúas Automáticas), garantizando que el modelo opere libre de interbloqueos (deadlocks) y sea matemáticamente verificable en tiempo real.
+      </p>
+      <div class="stats-row">
+        <div class="stat-card glass-card">
+          <span class="stat-number" data-target="12">12</span>
+          <span class="stat-label">Rampas</span>
+        </div>
+        <div class="stat-card glass-card">
+          <span class="stat-number" data-target="9">9</span>
+          <span class="stat-label">Secciones</span>
+        </div>
+        <div class="stat-card glass-card">
+          <span class="stat-number" data-target="21000">21000</span>
+          <span class="stat-label">Pallets</span>
+        </div>
+        <div class="stat-card glass-card">
+          <span class="stat-number">∞</span>
+          <span class="stat-label">Procesos concurrentes</span>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-indicator" aria-hidden="true">
+      <div class="scroll-arrow"></div>
+    </div>
+  </header>
+
+  <!-- Definiciones Formales -->
+  <section id="definitions" class="section">
+    <div class="section-header">
+      <span class="section-tag">01 — Fundamentos</span>
+      <h2 class="section-title">Definiciones formales</h2>
+    </div>
+    <div class="definitions-grid">
+      <div class="glass-card def-card">
+        <h3>Autómatas Finitos Deterministas (AFD)</h3>
+        <div class="formula-block">
+          \[ AFD_{in} = (Q_{in},\ \Sigma_{in},\ \delta_{in},\ i_0,\ F_{in}) \]
+          \[ AFD_{out} = (Q_{out},\ \Sigma_{out},\ \delta_{out},\ o_0,\ F_{out}) \]
+        </div>
+        <ul class="def-list">
+          <li><strong>Estados Inbound (\(Q_{in}\)):</strong> \(\{i_0, i_1, \dots, i_{11}\}\), donde \(i_0\) es inicio y \(F_{in} = \{i_{11}\}\)</li>
+          <li><strong>Estados Outbound (\(Q_{out}\)):</strong> \(\{o_0, o_1, \dots, o_9\}\), donde \(o_0\) es inicio y \(F_{out} = \{o_9\}\)</li>
+          <li><strong>Alfabeto (\(\Sigma\)):</strong> Eventos discretos observados (ej. \(\text{arrive, dock, pick\_order}\))</li>
+          <li><strong>Transición (\(\delta\)):</strong> Función parcial \(\delta: Q \times \Sigma \to Q\)</li>
+        </ul>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <h4 id="dfa-table-title" style="margin: 0; color: var(--text-primary);">AFD Inbound</h4>
+        </div>
+        <table class="transition-table" id="dfa-table">
+          <thead><tr><th>Estado</th><th>Evento</th><th>Recurso</th><th>Siguiente</th></tr></thead>
+          <tbody><!-- Generado por JS --></tbody>
+        </table>
+        <div style="text-align: center; margin-top: 12px;">
+          <button id="btn-toggle-dfa" class="btn btn--secondary" style="width: 100%; font-size: 0.85rem;"><i data-lucide="refresh-cw" style="width:14px;height:14px;margin-right:6px;vertical-align:middle;"></i> Cambiar a Tabla Outbound</button>
+        </div>
+      </div>
+
+      <div class="glass-card def-card">
+        <h3>Red de Petri de Alto Nivel (PN)</h3>
+        <div class="formula-block">
+          \[ N = (P,\ T,\ F,\ W,\ M_0) \]
+          \[ t\ \text{habilitada} \iff \forall p \in {}^\bullet t:\ M(p) \geq W(p,t) \]
+          \[ M'(p) = M(p) - W(p,t) + W(t,p) \]
+        </div>
+        <ul class="def-list">
+          <li><strong>Lugares (\(P\)):</strong> Recursos del sistema \(\{\text{Portero}, \text{Rampas}, \text{Montacargas}, \text{Gruas_Auto}\}\)</li>
+          <li><strong>Transiciones (\(T\)):</strong> Sincronización con eventos de los AFDs</li>
+          <li><strong>Marcación (\(M\)):</strong> Asignación de tokens actual (recursos disponibles)</li>
+          <li><strong>Matriz C:</strong> Define el cambio neto de tokens, \(C = C^+ - C^-\)</li>
+        </ul>
+        <div class="places-grid" id="places-status">
+          <div class="place-indicator" data-place="gate">
+            <div class="place-dot" style="background:var(--color-gate)"></div>
+            <span>Portero (gate)</span><span id="tokens-gate">1</span>
+          </div>
+          <div class="place-indicator" data-place="ramps">
+            <div class="place-dot" style="background:var(--color-ramp)"></div>
+            <span>Rampas (ramps)</span><span id="tokens-ramps">12</span>
+          </div>
+          <div class="place-indicator" data-place="vhs">
+            <div class="place-dot" style="background:var(--color-vhs)"></div>
+            <span>Montacargas (vhs)</span><span id="tokens-vhs">3</span>
+          </div>
+          <div class="place-indicator" data-place="sgs">
+            <div class="place-dot" style="background:var(--color-sgs)"></div>
+            <span>Grúa_Auto (sgs)</span><span id="tokens-sgs">2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diagrama Estático -->
+  <section id="diagram" class="section">
+    <div class="section-header">
+      <span class="section-tag">02 — Visualización</span>
+      <h2 class="section-title">Diagrama estático del sistema</h2>
+    </div>
+    <div class="diagram-container glass-card" id="static-diagram-container">
+      <!-- Inyectado por JS -->
+    </div>
+  </section>
+
+  <!-- Simulador -->
+  <section id="simulator" class="section simulator-section">
+    <div class="section-header" style="margin-bottom: 0;">
+      <span class="section-tag">03 — Simulación</span>
+      <h2 class="section-title">Centro de control interactivo</h2>
+    </div>
+
+    <div class="dashboard-layout">
+      <!-- Columna Izquierda: Controles -->
+      <div class="dash-col">
+        <div class="dash-panel">
+          <h4>Control de simulación</h4>
+          <div class="btn-group">
+            <button class="btn btn--primary" id="btn-start">▶ Iniciar</button>
+            <button class="btn btn--secondary" id="btn-step">⏭ Paso</button>
+            <button class="btn btn--secondary" id="btn-pause">⏸ Pausa</button>
+            <button class="btn btn--danger" id="btn-reset">↺ Reset</button>
+          </div>
+          <div class="slider-control" style="margin:12px 0;">
+            <label style="color:var(--text-secondary);font-size:0.9rem;">Velocidad: <span id="speed-label" style="color:#fff;font-weight:bold;">3×</span></label>
+            <input type="range" id="speed-slider" min="1" max="10" value="3" style="width:100%; margin-top:8px;"/>
+          </div>
+          <div class="stat-text" style="font-size:1.1rem;">🕐 Tiempo: <span id="clock-display" style="font-size:1.2rem;">00:00</span></div>
+        </div>
+
+        <div class="dash-panel">
+          <h4>Tráfico y prioridades</h4>
+          <div class="btn-group">
+            <button class="btn btn--secondary" id="btn-add-inbound">🚛 Inbound</button>
+            <button class="btn btn--secondary" id="btn-add-outbound">📦 Outbound</button>
+            <button class="btn btn--secondary" id="btn-add-stress" style="width:100%;">⚡ Saturar Sistema (×5)</button>
+          </div>
+          <label style="color:var(--text-secondary);font-size:0.9rem;margin-top:8px;display:block;">Política de resolución:</label>
+          <select id="priority-select" class="styled-select">
+            <option value="fifo">FIFO (First In First Out)</option>
+            <option value="inbound-first">Prioridad a Inbound</option>
+            <option value="outbound-first">Prioridad a Outbound</option>
+          </select>
+        </div>
+
+        <div class="dash-panel">
+          <h4>Recursos del Sistema (Tokens)</h4>
+          <div class="resource-panel" style="gap:8px;">
+            <div class="resource-card" id="rc-gate" style="padding:8px;">
+              <div class="rc-icon"><i data-lucide="lock"></i></div><div class="rc-name" style="font-size:0.9rem;">Portero</div>
+              <div id="rc-gate-val" style="font-size:0.9rem;">1/1</div>
+              <div class="resource-bar"><div class="resource-bar__fill" id="rb-gate" style="width:100%;background:var(--color-gate)"></div></div>
+            </div>
+            <div class="resource-card" id="rc-ramps" style="padding:8px;">
+              <div class="rc-icon"><i data-lucide="warehouse"></i></div><div class="rc-name" style="font-size:0.9rem;">Rampas</div>
+              <div id="rc-ramps-val" style="font-size:0.9rem;">12/12</div>
+              <div class="resource-bar"><div class="resource-bar__fill" id="rb-ramps" style="width:100%;background:var(--color-ramp)"></div></div>
+            </div>
+            <div class="resource-card" id="rc-vhs" style="padding:8px;">
+              <div class="rc-icon"><i data-lucide="truck"></i></div><div class="rc-name" style="font-size:0.9rem;">Montacargas</div>
+              <div id="rc-vhs-val" style="font-size:0.9rem;">3/3</div>
+              <div class="resource-bar"><div class="resource-bar__fill" id="rb-vhs" style="width:100%;background:var(--color-vhs)"></div></div>
+            </div>
+            <div class="resource-card" id="rc-sgs" style="padding:8px;">
+              <div class="rc-icon"><i data-lucide="layers"></i></div><div class="rc-name" style="font-size:0.9rem;">Grúa_Auto</div>
+              <div id="rc-sgs-val" style="font-size:0.9rem;">2/2</div>
+              <div class="resource-bar"><div class="resource-bar__fill" id="rb-sgs" style="width:100%;background:var(--color-sgs)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centro: Diagrama Interactivo Vivo -->
+      <div class="dash-panel dash-diagram" style="position:relative; overflow: hidden;">
+        <div style="position:absolute; top:12px; left:12px; z-index:10; display:flex; gap:8px;">
+          <button id="btn-zoom-in" class="btn btn--secondary" style="padding: 6px 10px;" title="Zoom In y Activar Navegación"><i data-lucide="zoom-in" style="width:18px;height:18px;"></i></button>
+          <button id="btn-zoom-out" class="btn btn--secondary" style="padding: 6px 10px;" title="Zoom Out y Activar Navegación"><i data-lucide="zoom-out" style="width:18px;height:18px;"></i></button>
+        </div>
+        <div id="interactive-diagram-container" style="width:100%; height:100%; min-height: 500px; cursor: default;">
+          <!-- Inyectado por JS -->
+        </div>
+      </div>
+
+      <!-- Derecha: Logs, Estadísticas y Órdenes -->
+      <div class="dash-col">
+        <div class="dash-panel" style="flex: 0 0 auto; min-height: 110px;">
+          <h4><i data-lucide="search" style="width:18px;height:18px;vertical-align:middle;margin-right:4px;"></i> Seguimiento de proceso activo</h4>
+          <div id="order-tracker" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+            <i>Inicia la simulación para seguir el recorrido paso a paso de una orden en la red...</i>
+          </div>
+        </div>
+
+        <div class="dash-panel" style="flex: 0 0 auto;">
+          <h4>Estadísticas de operación</h4>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="stat-text">Completadas<br><span id="stat-done" style="font-size:1.2rem;color:var(--accent-green);">0</span></div>
+            <div class="stat-text">En tránsito<br><span id="stat-active" style="font-size:1.2rem;color:var(--accent-blue);">0</span></div>
+            <div class="stat-text">Conflictos<br><span id="stat-conflicts" style="font-size:1.2rem;color:var(--accent-amber);">0</span></div>
+            <div class="stat-text">Estado Sys<br><span id="stat-deadlock" style="font-size:1.2rem;color:var(--accent-green)">✓ OK</span></div>
+          </div>
+        </div>
+
+        <div class="dash-panel" style="flex: 1; max-height: 250px;">
+          <h4>Órdenes activas</h4>
+          <div class="orders-list" id="orders-list" style="max-height:100%;"></div>
+        </div>
+
+        <div class="dash-panel" style="flex: 1; max-height: 250px;">
+          <h4>Registro de disparos (events)</h4>
+          <div class="event-log" id="event-log" style="height:100%; padding:0; background:transparent;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Propiedades Verificables -->
+  <section id="properties" class="section">
+    <div class="section-header">
+      <span class="section-tag">04 — Análisis formal</span>
+      <h2 class="section-title">Propiedades verificables</h2>
+    </div>
+    <div class="properties-grid">
+      <div class="glass-card property-card" id="prop-bounded">
+        <h3>k-Acotamiento</h3>
+        <div class="formula-block">\[ \forall M \in RS(N, M_0),\ \forall p:\ M(p) \leq k \]</div>
+        <div class="property-status" data-status="verified">✓ Verificado</div>
+        <div class="prop-desc">Portero ≤ 1 | Rampas ≤ 12 | Montacargas ≤ 3 | Grúas_Auto ≤ 2</div>
+      </div>
+
+      <div class="glass-card property-card" id="prop-deadlock">
+        <h3>Ausencia de Deadlock</h3>
+        <div class="formula-block">\[ \forall M \in RS:\ \exists t \in T\ \text{habilitada} \]</div>
+        <div class="property-status" id="deadlock-status" data-status="verified">✓ Sin deadlock</div>
+        <div class="prop-desc">Siempre existe una ruta de resolución en el autómata libre de bloqueos mutuos</div>
+      </div>
+
+      <div class="glass-card property-card" id="prop-liveness">
+        <h3>Liveness (L1)</h3>
+        <div class="formula-block">\[ \forall t \in T:\ t\ \text{es } L_1\text{-live} \]</div>
+        <div class="property-status" data-status="verified">✓ L1-live</div>
+        <div class="prop-desc">Toda transición del sistema puede dispararse eventualmente en al menos una secuencia</div>
+      </div>
+      
+      <div class="glass-card property-card" id="prop-reversibility">
+        <h3>Reversibilidad (L4)</h3>
+        <div class="formula-block">\[ \forall M \in RS(N, M_0): M_0 \in RS(N, M) \]</div>
+        <div class="property-status" data-status="verified">✓ Verificado</div>
+        <div class="prop-desc">El sistema siempre puede retornar a su estado inicial de reposo \(M_0\)</div>
+      </div>
+
+      <div class="glass-card property-card" id="prop-invariant" style="grid-column: 1 / -1;">
+        <h3>P-Invariante</h3>
+        <div class="formula-block">\[ y^T \cdot C = 0 \]</div>
+        <div id="invariant-check" class="prop-desc" style="display:flex; justify-content:center; gap:12px;">
+          <span>Portero libre: <span id="inv-gate-free">1</span></span> +
+          <span>Portero asignado: <span id="inv-gate-used">0</span></span> =
+          <strong style="color:var(--accent-green)">1 ✓</strong>
+        </div>
+      </div>
+    </div>
+
+    <details class="glass-card matrix-section mt-4">
+      <summary style="cursor:pointer;padding:16px;font-weight:600;display:flex;align-items:center;">
+        <i data-lucide="bar-chart-2" style="margin-right:8px;"></i> Ver Matriz de incidencia neta C = C⁺ − C⁻
+      </summary>
+      <div style="padding:16px; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.5; border-bottom: 1px solid var(--glass-border);">
+        <strong>¿Qué es la matriz de incidencia?</strong> Es una 
+        representación algebraica \((|P| \times |T|)\) de la Red de Petri. 
+        Cada celda \(C(p,t)\) describe el impacto neto que tiene disparar la transición \(t\) 
+        sobre los tokens del recurso \(p\). Un valor negativo (rojo) indica que el recurso 
+        se <strong>consume</strong>, mientras que un valor positivo (verde) indica que se 
+        <strong>libera</strong>. Esta matriz es el pilar matemático para verificar analíticamente 
+        los invariantes y confirmar que ningún recurso se destruye o aparece de la nada.
+      </div>
+      <div style="padding:16px;overflow-x:auto;">
+        <table class="matrix-table" id="incidence-matrix">
+          <!-- Generado por JS -->
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer style="padding: 40px; text-align: center; color: var(--text-muted);">
+    <p>Simulador Logístico ISL — Autómatas y Redes de Petri</p>
+    <p><small>Ref: Simon & Haag (2024), ECMS 38th | Jensen (1996), Coloured Petri Nets</small></p>
+  </footer>
+
+  <div id="tooltip" class="glass-tooltip"></div>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <script src="js/info-map.js"></script>
+  <script src="js/dfa-engine.js"></script>
+  <script src="js/petri-engine.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/svg-builder.js"></script>
+  <script src="js/svg-animator.js"></script>
+  <script src="js/properties.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+.top-nav {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  width: 90%;
+  max-width: 1200px;
+  border-radius: 100px;
+}
+
+.nav-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 16px;
+}
+
+.nav-pill {
+  padding: 8px 20px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: 0.3s;
+  font-size: 0.9rem;
+  color: #fff;
+}
+.nav-pill:hover { background: rgba(255,255,255,0.1); }
+.nav-pill--accent { background: var(--accent-blue); border: none; }
+.nav-pill--accent:hover { background: #2a75ec; }
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+}
+
+html { scroll-behavior: smooth; }
+
+.section {
+  min-height: 100vh;
+  padding: 80px 5vw;
+  position: relative;
+  scroll-margin-top: 60px;
+}
+
+.section-header { margin-bottom: 40px; }
+.section-tag { color: var(--accent-blue); font-family: var(--font-mono); font-size: 0.9rem; }
+.section-title { font-size: 2.5rem; margin-top: 8px; }
+
+/* Update section styles for simulator */
+#simulator {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 80px 2vw 20px 2vw;
+}
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr 320px;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 16px;
+}
+
+.dash-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-diagram {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dash-diagram svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dash-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dash-col .dash-panel {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.dash-panel h4 { margin-bottom: 12px; font-size: 0.95rem; color: var(--text-secondary); flex-shrink: 0; }
+
+.split-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .split-layout { grid-template-columns: 1fr; }
+}
+
+.hero-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 24px 0;
+}
+
+.hero-subtitle {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto 40px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.badge-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; }
+.badge { padding: 4px 12px; border-radius: 100px; font-size: 0.85rem; font-weight: 500; }
+.badge--blue { background: rgba(58,134,255,0.1); color: var(--accent-blue); border: 1px solid rgba(58,134,255,0.2); }
+.badge--violet { background: rgba(124,58,237,0.1); color: var(--accent-violet); border: 1px solid rgba(124,58,237,0.2); }
+.badge--cyan { background: rgba(0,212,255,0.1); color: var(--accent-cyan); border: 1px solid rgba(0,212,255,0.2); }
+
+.stats-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+.stat-card { padding: 20px 28px; text-align: center; min-width: 140px; }
+.stat-number { display: block; font-size: 2.5rem; font-weight: 700; color: var(--accent-cyan); }
+.stat-label { color: var(--text-secondary); font-size: 0.9rem; }
+
+.definitions-grid, .properties-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; }
+.def-card, .property-card { padding: 32px; }
+.formula-block { background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; margin: 16px 0; overflow-x: auto; text-align: center; }
+.def-list li { margin-bottom: 8px; color: var(--text-secondary); }
+.def-list code { color: var(--accent-cyan); }

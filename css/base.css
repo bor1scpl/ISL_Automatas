@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Fondos */
+  --bg-deep:      #0a0e1a;
+  --bg-dark:      #111827;
+  --bg-panel:     #1a2236;
+
+  /* Glassmorphism */
+  --glass-bg:     rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.10);
+  --glass-blur:   blur(20px);
+  
+  /* Acentos */
+  --accent-blue:  #3a86ff;
+  --accent-cyan:  #00d4ff;
+  --accent-green: #00ff88;
+  --accent-amber: #ffba08;
+  --accent-red:   #ff6b6b;
+  --accent-violet:#7c3aed;
+
+  /* Texto */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted:   #64748b;
+
+  /* PN Colors */
+  --color-gate: #ff006e;
+  --color-ramp: #ffbe0b;
+  --color-vhs:  #00bbf9;
+  --color-sgs:  #8338ec;
+
+  /* Fuentes */
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-body:    'Nunito', system-ui, sans-serif;
+  --font-sans:    'Nunito', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+  
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.glass-tooltip {
+  position: fixed;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.85rem;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  transform: translate(-50%, -120%);
+  max-width: 250px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.hover-node {
+  cursor: help;
+  transition: filter 0.2s ease;
+}
+
+.hover-node:hover {
+  filter: brightness(1.3) drop-shadow(0 0 6px rgba(255,255,255,0.4));
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg-deep);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(58,134,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(0,212,255,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(124,58,237,0.06) 0%, transparent 50%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); color: #fff; }
+code, .formula, .stat-number { font-family: var(--font-mono); }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
